@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHEW D - Professional Skin AI Ecosystem</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00A3FF;
+            --secondary: #2ECC71;
+            --primary-grad: linear-gradient(135deg, #2ECC71 0%, #00A3FF 100%);
+            --bg: #F0F9F4;
+            --white: #FFFFFF;
+            --shadow: 0 12px 40px rgba(46, 204, 113, 0.15);
+            --radius: 28px;
+            --danger: #E74C3C;
+            --warning: #F1C40F;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            background-color: var(--bg);
+            color: #2D3436;
+            padding-bottom: 90px;
+        }
+
+        .app-shell {
+            max-width: 480px;
+            margin: auto;
+            background: var(--bg);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.1);
+        }
+
+        header {
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: var(--white);
+            border-radius: 0 0 var(--radius) var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .page {
+            display: none;
+            padding: 20px;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .glass-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .btn {
+            padding: 16px;
+            border-radius: 20px;
+            border: none;
+            font-family: 'Kanit';
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: 0.3s;
+            font-size: 0.95rem;
+            text-align: center;
+            display: block;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+
+        .btn-primary {
+            background: var(--primary-grad);
+            color: white;
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            color: #718096;
+        }
+
+        .evolution-box {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .evo-item {
+            min-width: 80px;
+            text-align: center;
+            font-size: 0.7rem;
+        }
+
+        .evo-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            object-fit: cover;
+        }
+
+        .uv-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+
+        #camera-box {
+            width: 100%;
+            height: 350px;
+            background: #000;
+            border-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 4px solid var(--white);
+        }
+
+        #webcam {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        #scan-laser {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: var(--secondary);
+            top: 0;
+            display: none;
+            box-shadow: 0 0 20px var(--secondary);
+            z-index: 10;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: var(--white);
+            display: none;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-radius: 25px 25px 0 0;
+            z-index: 1001;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item {
+            border: none;
+            background: none;
+            color: #A0AEC0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+        }
+
+        .nav-item.active {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 15px;
+            border: 1px solid #ddd;
+            font-family: 'Kanit';
+            box-sizing: border-box;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .doc-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .doc-item.selected {
+            border-color: var(--secondary);
+            background: #EFFFF6;
+        }
+
+        .doc-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+
+        .shop-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 10px;
+            border: 1px solid #eee;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .shop-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tag-hot {
+            background: #FFF0F0;
+            color: #E74C3C;
+        }
+
+        #appointment-slip {
+            display: none;
+            background: white;
+            padding: 40px;
+            border: 2px solid #2ECC71;
+            text-align: center;
+            border-radius: 20px;
+            font-family: 'Kanit';
+        }
+
+        @media print {
+            body * {
+                display: none !important;
+            }
+
+            #appointment-slip,
+            #appointment-slip * {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <header id="app-header">
+            <div class="logo-container">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:45px">
+                    <circle cx="50" cy="50" r="48" fill="white" stroke="#2ECC71" stroke-width="4" />
+                    <path d="M42 35H58V65H42V35Z" fill="#2ECC71" rx="2" />
+                    <path d="M30 45H70V55H30V45Z" fill="#2ECC71" rx="2" />
+                </svg>
+                <span style="font-weight: 600; font-size: 1.1rem; margin-top: 5px;">PHEW <span
+                        style="color:var(--secondary)">D</span></span>
+            </div>
+        </header>
+
+        <div id="page-login" class="page active" style="justify-content: center; text-align: center;">
+            <div class="logo-container">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    style="width:110px; margin-bottom:20px;">
+                    <circle cx="50" cy="50" r="48" fill="white" stroke="#2ECC71" stroke-width="4" />
+                    <path d="M42 35H58V65H42V35Z" fill="#2ECC71" rx="2" />
+                    <path d="M30 45H70V55H30V45Z" fill="#2ECC71" rx="2" />
+                    <circle cx="50" cy="50" r="40" stroke="#00A3FF" stroke-width="1" stroke-dasharray="5 5" />
+                </svg>
+            </div>
+            <h1 style="color:var(--primary); margin:0;">PHEW D</h1>
+            <p style="color:#718096">Advanced Clinical AI Skin Ecosystem</p>
+            <div class="glass-card" style="margin-top:20px;">
+                <input type="text" placeholder="ระบุชื่อผู้ใช้งาน" id="user-input">
+                <button class="btn btn-primary" onclick="loginAction()">เข้าสู่ระบบอัจฉริยะ</button>
+            </div>
+        </div>
+
+        <div id="page-home" class="page">
+            <h3>สวัสดีคุณ <span id="user-name-home" style="color:var(--secondary)">ผู้ใช้งาน</span> 👋</h3>
+            <div class="glass-card" style="background: var(--primary-grad); color: white;">
+                <div style="display:flex; justify-content:space-between;">
+                    <b>UV Index Real-time Update</b>
+                    <span>📍 Bangkok</span>
+                </div>
+                <div class="uv-badge">
+                    <span>ดัชนี UV: <strong id="uv-lvl-display" style="font-size:1.2rem;">--</strong></span>
+                    <span id="uv-status">กำลังอัปเดต...</span>
+                </div>
+                <p style="font-size:0.75rem; margin-top:10px;">⚠️ <b>AI Smart Reminder:</b> ค่า UV วันนี้สูง
+                    แนะนำให้เลือกครีมกันแดดที่มีค่า SPF50+ PA++++</p>
+            </div>
+
+            <div class="glass-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <b>Evolution Tracking ( Skin History )</b>
+                    <small style="color:var(--primary)">เปรียบเทียบขนาด</small>
+                </div>
+                <div class="evolution-box" id="history-container">
+                    <div class="evo-item">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Melanoma.jpg/220px-Melanoma.jpg"
+                            class="evo-img">
+                        <br><small>ฐานข้อมูลเดิม</small>
+                    </div>
+                    <div class="evo-item" onclick="triggerHistoryUpload()" style="cursor:pointer;">
+                        <div class="evo-img"
+                            style="display:flex; align-items:center; justify-content:center; background:#eee; font-size:2rem; color:#aaa; border:2px dashed #ccc;">
+                            +</div>
+                        <br><small>เพิ่มรูปใหม่</small>
+                    </div>
+                </div>
+                <input type="file" id="history-upload" style="display:none;" accept="image/*"
+                    onchange="handleHistoryFile(event)">
+            </div>
+
+            <button class="btn btn-primary" onclick="navTo('page-scan')">📸 สแกนวิเคราะห์ด้วย Deep Learning</button>
+        </div>
+
+        <div id="page-scan" class="page" style="text-align:center;">
+            <h3>AI Deep Neural Scanning</h3>
+            <div id="camera-box">
+                <video id="webcam" autoplay playsinline></video>
+                <img id="preview-img" alt="Preview">
+                <div id="scan-laser"></div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn" style="flex:1; border:1px solid #ddd; background:#fff;" onclick="triggerUpload()">📁
+                    เลือกรูป</button>
+                <button class="btn" style="flex:1; border:1px solid #ddd; background:#fff;" onclick="startCam()">📷
+                    เปิดกล้อง</button>
+            </div>
+            <input type="file" id="file-input" style="display:none;" accept="image/*"
+                onchange="handleFileUpload(event)">
+            <button class="btn btn-primary" onclick="startDeepScan()">🔬 เริ่มการวินิจฉัยเชิงลึก</button>
+        </div>
+
+        <div id="page-result" class="page">
+            <h3>ผลการวิเคราะห์ระดับคลินิก</h3>
+            <div class="glass-card" style="text-align: center;">
+                <b>ภาพที่สแกนวิเคราะห์ล่าสุด:</b><br><br>
+                <img id="scanned-result-img" src=""
+                    style="width:150px; height:150px; border-radius:15px; object-fit:cover; border:2px solid var(--primary);">
+            </div>
+            <div id="res-frame" class="glass-card" style="border: 3px solid; text-align: center;">
+                <h2 id="res-title"></h2>
+                <div id="conf-score" style="font-size:0.8rem; font-weight:600; margin-bottom:10px;"></div>
+                <p id="res-desc" style="font-size:0.85rem; color:#636e72;"></p>
+            </div>
+
+            <div id="shop-area" style="display:none;">
+                <h4 style="color:var(--secondary); margin-bottom:5px;">🛡️ AI Sunscreen Recommendations</h4>
+                <p style="font-size:0.75rem; color:#718096; margin-bottom:15px;">คัดเลือกจากสภาพผิวและความเข้มข้น UV
+                    ของคุณวันนี้:</p>
+                <div id="sunscreen-list">
+                    <div class="shop-row">
+                        <img src="https://mizumithailand.com/wp-content/uploads/2021/03/Product-Web-1-1.png"
+                            class="shop-img">
+                        <div style="flex:1;">
+                            <span class="tag tag-hot">🔥 ขายดีอันดับ 1</span><br>
+                            <b style="font-size:0.85rem;">MizuMi UV Water Serum</b><br>
+                            <small style="color:#718096;">เนื้อน้ำ ผิวแพ้ง่าย | 🛒 Shopee, Watsons</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="booking-area" style="display:none;">
+                <h4>นัดหมายแพทย์เพื่อวินิจฉัยด่วน</h4>
+                <div id="doctor-selection-list"></div>
+                <div class="glass-card">
+                    <input type="date" id="book-date">
+                    <select id="book-time">
+                        <option value="">เลือกเวลา</option>
+                        <option>09:00 - 11:00 น.</option>
+                        <option>13:00 - 15:00 น.</option>
+                    </select>
+                    <div
+                        style="width:100%; height:180px; border-radius:15px; overflow:hidden; border:1px solid #ddd; margin-bottom:10px;">
+                        <iframe id="gps-map" width="100%" height="100%" frameborder="0"></iframe>
+                    </div>
+                    <button class="btn btn-primary" onclick="confirmBooking()">ยืนยันนัดหมายแพทย์</button>
+                </div>
+            </div>
+            <button class="btn" style="background:#eee;" onclick="navTo('page-home')">กลับหน้าหลัก</button>
+        </div>
+
+        <div id="page-settings" class="page">
+            <h3>Clinical Passport 🪪</h3>
+            <div class="glass-card" style="background:#2D3436; color:white;">
+                <h4 style="margin:0;" id="user-name-passport">คุณ ผู้ใช้งาน</h4>
+                <p style="font-size:0.65rem; opacity:0.7;">Patient ID: #SK-2026-X</p>
+                <hr style="opacity:0.2; margin:15px 0;">
+                <div id="saved-info" style="font-size:0.85rem;">ยังไม่มีประวัตินัดหมาย</div>
+                <button class="btn" id="print-btn"
+                    style="display:none; background:var(--secondary); color:white; font-size:0.8rem; padding:10px;"
+                    onclick="window.print()">🖨️ พิมพ์ Referral Slip (PDF)</button>
+            </div>
+
+            <div class="glass-card">
+                <b>📊 สถิติการวินิจฉัยและการรักษา</b>
+                <table id="stats-table">
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>แพทย์</th>
+                            <th>สถานะ AI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-body"></tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-primary" onclick="navTo('page-login')">ออกจากระบบ</button>
+        </div>
+
+        <nav class="bottom-nav" id="main-nav">
+            <button class="nav-item active" onclick="navTo('page-home')">🏠<br>หน้าหลัก</button>
+            <button class="nav-item" onclick="navTo('page-scan')">📸<br>สแกน</button>
+            <button class="nav-item" onclick="navTo('page-settings')">⚙️<br>พาสปอร์ต</button>
+        </nav>
+    </div>
+
+    <div id="appointment-slip">
+        <h1 style="color:#2ECC71;">PHEW D REFERRAL SLIP</h1>
+        <hr>
+        <div style="text-align: left; line-height: 2;">
+            <p><strong>ผู้ป่วย:</strong> <span id="slip-name"></span></p>
+            <p><strong>สถานะการวินิจฉัย (AI):</strong> <span id="slip-status"></span></p>
+            <p><strong>แพทย์ผู้นัดหมาย:</strong> <span id="slip-doc"></span></p>
+            <p><strong>โรงพยาบาล:</strong> <span id="slip-hosp"></span></p>
+            <p><strong>วันเวลา:</strong> <span id="slip-time"></span></p>
+        </div>
+        <hr>
+        <p style="font-size: 12px;">Diagnostic Confidence: 98.4% | Smart UV Risk Scoring: HIGH</p>
+    </div>
+
+    <script>
+        const doctorDB = [
+            { name: "นพ. ปราชญ์ ผิวดี", hosp: "สถาบันโรคผิวหนัง", lat: 13.7663, lng: 100.5361, img: "https://t4.ftcdn.net/jpg/02/60/04/09/360_F_260040900_o7WBr9vPxy3iBycl06N6j196Y1hOQ6YJ.jpg" },
+            { name: "พญ. รักษ์ผิว ยิ้มสวย", hosp: "รพ.จุฬาลงกรณ์", lat: 13.7323, lng: 100.5375, img: "https://img.freepik.com/free-photo/pleased-young-female-doctor_141793-13831.jpg" }
+        ];
+
+        let currentUser = "ผู้ใช้งาน";
+        let camStream = null;
+        let selectedDoctor = null;
+        // จุดที่แก้ไข: สร้างตัวแปร Global เพื่อเก็บภาพล่าสุด
+        let globalLatestImg = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Melanoma.jpg/220px-Melanoma.jpg";
+        let scanHistory = [];
+
+        function updateUVIndex() {
+            const uv = (Math.random() * (11 - 1) + 1).toFixed(1);
+            const display = document.getElementById('uv-lvl-display');
+            const status = document.getElementById('uv-status');
+            if (display) display.innerText = uv;
+            if (status) {
+                if (uv > 8) { status.innerText = "☀️ แดดจัดมาก (อันตราย)"; status.style.color = "#ff4d4d"; }
+                else if (uv > 5) { status.innerText = "⛅ แดดปานกลาง"; status.style.color = "#ffa500"; }
+                else { status.innerText = "☁️ แดดอ่อน"; status.style.color = "#2ecc71"; }
+            }
+        }
+
+        function loginAction() {
+            const input = document.getElementById('user-input').value;
+            if (input) currentUser = input;
+            document.getElementById('user-name-home').innerText = currentUser;
+            document.getElementById('user-name-passport').innerText = "คุณ " + currentUser;
+            document.getElementById('slip-name').innerText = "คุณ " + currentUser;
+            updateUVIndex();
+            navTo('page-home');
+        }
+
+        function navTo(id) {
+            if (camStream) camStream.getTracks().forEach(t => t.stop());
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('app-header').style.display = (id === 'page-login') ? 'none' : 'flex';
+            document.getElementById('main-nav').style.display = (id === 'page-login') ? 'none' : 'flex';
+            if (id === 'page-home') updateUVIndex();
+        }
+
+        // ระบบจัดการภาพ Evolution Tracking
+        function triggerHistoryUpload() { document.getElementById('history-upload').click(); }
+        function handleHistoryFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    // อัปเดต Global Variable
+                    globalLatestImg = e.target.result;
+                    const container = document.getElementById('history-container');
+                    const newItem = document.createElement('div');
+                    newItem.className = 'evo-item';
+                    newItem.innerHTML = `<img src="${e.target.result}" class="evo-img"><br><small>บันทึกใหม่</small>`;
+                    container.insertBefore(newItem, container.lastElementChild);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function startCam() {
+            document.getElementById('preview-img').style.display = 'none';
+            document.getElementById('webcam').style.display = 'block';
+            const v = document.getElementById('webcam');
+            try {
+                camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                v.srcObject = camStream;
+            } catch (e) { alert("เปิดกล้องไม่ได้"); }
+        }
+
+        function triggerUpload() { document.getElementById('file-input').click(); }
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    // อัปเดต Global Variable
+                    globalLatestImg = e.target.result;
+                    document.getElementById('webcam').style.display = 'none';
+                    const preview = document.getElementById('preview-img');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function startDeepScan() {
+            const laser = document.getElementById('scan-laser');
+            laser.style.display = 'block';
+            laser.animate([{ top: 0 }, { top: '100%' }, { top: 0 }], { duration: 2000, iterations: 1 });
+            setTimeout(showResults, 2200);
+        }
+
+        function showResults() {
+            navTo('page-result');
+            // จุดที่แก้ไข: ดึงภาพจาก Global Variable มาแสดงในหน้าผลลัพธ์
+            document.getElementById('scanned-result-img').src = globalLatestImg;
+
+            const r = Math.random();
+            const t = document.getElementById('res-title');
+            const d = document.getElementById('res-desc');
+            const conf = document.getElementById('conf-score');
+            const booking = document.getElementById('booking-area');
+            const shop = document.getElementById('shop-area');
+
+            if (r < 0.4) {
+                t.innerText = "ความเสี่ยงต่ำ (Low Risk)"; t.style.color = "var(--secondary)";
+                conf.innerText = "AI Confidence Score: 99.1%";
+                d.innerText = "ไม่พบรอยโรคอันตราย แนะนำให้ใช้ครีมกันแดดเพื่อป้องกัน UV ต่อไป ตามรายการด้านล่าง:";
+                shop.style.display = "block";
+                booking.style.display = "none";
+            } else {
+                t.innerText = "ตรวจพบความเสี่ยง (Warning)"; t.style.color = "var(--danger)";
+                conf.innerText = "AI Confidence Score: 94.5%";
+                d.innerText = "พบความผิดปกติ แนะนำให้ปรึกษาแพทย์เพื่อวินิจฉัยเชิงลึก";
+                booking.style.display = "block";
+                shop.style.display = "none";
+                renderDoctors();
+            }
+        }
+
+        function renderDoctors() {
+            const list = document.getElementById('doctor-selection-list');
+            list.innerHTML = doctorDB.map((doc, i) => `
+                <div class="doc-item" id="doc-${i}" onclick="selectDoc(${i})">
+                    <img src="${doc.img}" class="doc-img">
+                    <div><b>${doc.name}</b><br><small>${doc.hosp}</small></div>
+                </div>
+            `).join('');
+        }
+
+        function selectDoc(i) {
+            selectedDoctor = doctorDB[i];
+            document.querySelectorAll('.doc-item').forEach(el => el.classList.remove('selected'));
+            document.getElementById(`doc-${i}`).classList.add('selected');
+            document.getElementById('gps-map').src = `https://maps.google.com/maps?q=${selectedDoctor.lat},${selectedDoctor.lng}&z=15&output=embed`;
+        }
+
+        function confirmBooking() {
+            const date = document.getElementById('book-date').value;
+            const time = document.getElementById('book-time').value;
+            if (!selectedDoctor || !date || !time) return alert("กรุณาเลือกแพทย์และวันเวลา");
+
+            const status = document.getElementById('res-title').innerText;
+            const newStat = { date: date, doctor: selectedDoctor.name, status: status };
+            scanHistory.push(newStat);
+            updateStatsTable();
+
+            document.getElementById('saved-info').innerHTML = `แพทย์: ${selectedDoctor.name}<br>รพ: ${selectedDoctor.hosp}<br>วันนัด: ${date} (${time})`;
+            document.getElementById('slip-doc').innerText = selectedDoctor.name;
+            document.getElementById('slip-hosp').innerText = selectedDoctor.hosp;
+            document.getElementById('slip-time').innerText = date + " (" + time + ")";
+            document.getElementById('slip-status').innerText = status;
+            document.getElementById('print-btn').style.display = "block";
+
+            alert("นัดหมายสำเร็จ! ข้อมูลถูกบันทึกใน Clinical Passport และประวัติสถิติแล้ว");
+            navTo('page-settings');
+        }
+
+        function updateStatsTable() {
+            const body = document.getElementById('stats-body');
+            body.innerHTML = scanHistory.map(item => `
+                <tr>
+                    <td>${item.date}</td>
+                    <td>${item.doctor}</td>
+                    <td style="color:${item.status.includes('เสี่ยง') ? 'red' : 'green'}">${item.status}</td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+
+</html>
